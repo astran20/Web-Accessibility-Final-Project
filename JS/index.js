@@ -35,7 +35,7 @@ products.then(data => {
 
 function createProductCard(item) {
     return `
-        <article class="rt-product-card" data-item-id="${item.item_id}">
+        <article class="rt-product-card" data-item-id="${item.item_id}" data-size="${item.size}" data-category="${item.category}" data-price="${item.price_display}" data-store="${item.store.store_id}">
                 <div class="rt-product-image">
                     <a href="item.html#${item.item_id}" aria-label="View ${item.title} details">
                         <img src="${item.image}" alt="${item.image_alt || item.title}">
@@ -53,6 +53,7 @@ function createProductCard(item) {
 }
 
 const productList = document.getElementsByClassName('rt-product-card');
+console.log("productList:", productList);
 const productInfo = document.getElementsByClassName('rt-product-info');
 
 
@@ -84,9 +85,12 @@ searchBar.addEventListener('input', () => {
 
 // Part C (HE-15): Stores page links here with ?store=..., so start with that store picked
 const startStore = new URLSearchParams(window.location.search).get('store');
+console.log('Starting store from URL:', startStore);
+
 if (startStore && Array.from(storesFilter.options).some(option => option.value === startStore)) {
     storesFilter.value = startStore;
     applyFilters();
+    console.log('Applied initial store filter:', startStore);
 }
 
 function applyFilters() {
@@ -132,6 +136,7 @@ function updateFilters(searchFilter, storeFilter, categoryFilter, sizeFilter, pr
     else{
         filteredItems = [...new Set([...searchFilter,...storeFilter,...categoryFilter,...sizeFilter,...priceFilter])];
         showFilters(filteredItems);
+        console.log('Filtered items:', filteredItems);
     }
 
     
@@ -157,6 +162,7 @@ function clearFilters() {
 //Function hides all elements with that have been filtered out
 function showFilters(items){
     let count = productList.length;
+    
     Array.from(productList).forEach(article => {
         if(article.hasAttribute('hidden')){
             article.removeAttribute('hidden');
@@ -215,18 +221,20 @@ function search(query){
 
 //Function implements filtering by store
 function filterStores(value){
+    console.log('Filtering stores by value:', value);
     const storeResults = Array.from(productList).map(item => {
         const storeName = item.getAttribute('data-store');
         if(storeName != value){
             return item;
         }
     });
-
+    console.log('Filtered store results:', storeResults);
     return storeResults;
 }
 
 //Function implements filtering by Category
 function filterCategories(value){
+    console.log('Filtering categories by value:', value);
     const categoryResults = Array.from(productList).map(item => {
         const categoryName = item.getAttribute('data-category');
         if(categoryName != value){
@@ -239,6 +247,7 @@ function filterCategories(value){
 
 //Function implements filtering by Size
 function filterSizes(value){
+    console.log('Filtering sizes by value:', value);
     const sizeResults = Array.from(productList).map(item => {
         const size = item.getAttribute('data-size');
         if(size != value){
@@ -252,8 +261,9 @@ function filterSizes(value){
 
 //Function implements filtering by Price
 function filterPrices(min, max){
+    console.log('Filtering prices by min:', min, 'max:', max);
     const priceResults = Array.from(productList).map(item => {
-        const priceAmount = Number(item.getAttribute('data-price'));
+        const priceAmount = Number(item.getAttribute('data-price').split('$')[1]);
         if(priceAmount > max || priceAmount < min){
             return item;
         }
@@ -269,6 +279,7 @@ function filterPrices(min, max){
 const grid = document.getElementById('product-grid');
 const sortItems = document.getElementById('sort-items');
 sortItems.addEventListener('change', () => {
+    console.log("sort by:", sortItems.value);
     const value = sortItems.value;
     const visibleProducts = Array.from(productList).map(product => {
         if(!product.hasAttribute('hidden')){
@@ -289,19 +300,20 @@ sortItems.addEventListener('change', () => {
     else if(value == "price-low"){
         sortedVisibleProducts = Array.from(visibleProducts).sort((a,b) => {
             const aPrice = Number(a.getAttribute(
-            'data-price'));
+            'data-price').split('$')[1]);
+            
             const bPrice = Number(b.getAttribute(
-            'data-price'));
-
+            'data-price').split('$')[1]);
+        
             return aPrice - bPrice;
         });
     }
     else if(value == "price-high"){
         sortedVisibleProducts = Array.from(visibleProducts).sort((a,b) => {
             const aPrice = Number(a.getAttribute(
-            'data-price'));
+            'data-price').split('$')[1]);
             const bPrice = Number(b.getAttribute(
-            'data-price'));
+            'data-price').split('$')[1]);
 
             return bPrice - aPrice;
         });
