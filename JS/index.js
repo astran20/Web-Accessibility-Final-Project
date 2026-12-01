@@ -29,6 +29,15 @@ products.then(data => {
         saveServerFavorite(itemId, saved);
     });
 });
+// Part C (HE-15): Stores page links here with ?store=..., so start with that store picked
+const startStore = new URLSearchParams(window.location.search).get('store');
+console.log('Starting store from URL:', startStore);
+
+if (startStore && Array.from(storesFilter.options).some(option => option.value === startStore)) {
+    storesFilter.value = startStore;
+    applyFilters();
+    console.log('Applied initial store filter:', startStore);
+}
 }).catch(error => {
     console.error(error);
 });
@@ -83,15 +92,7 @@ searchBar.addEventListener('input', () => {
     searchTimer = setTimeout(applyFilters, 200);
 });
 
-// Part C (HE-15): Stores page links here with ?store=..., so start with that store picked
-const startStore = new URLSearchParams(window.location.search).get('store');
-console.log('Starting store from URL:', startStore);
 
-if (startStore && Array.from(storesFilter.options).some(option => option.value === startStore)) {
-    storesFilter.value = startStore;
-    applyFilters();
-    console.log('Applied initial store filter:', startStore);
-}
 
 function applyFilters() {
     let searchFilter = [];
