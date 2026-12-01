@@ -30,5 +30,6 @@ The database builds itself on the first request, using the sample stores, pieces
 
 - [docs/api.md](docs/api.md): REST API documenteion
 - [docs/backend.md](docs/backend.md): Configuration, testing, and development documentation on the PHP backend
-- [docs/ai-ar-research.md](docs/ai-ar-research.md): Research on the AI/AR technology  
+- [docs/ai-ar-research.md](docs/ai-ar-research.md): Research on the AI/AR technology
+- [wireframes](wireframes): Wireframe prototypes
 
