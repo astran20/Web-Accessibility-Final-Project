@@ -1,9 +1,14 @@
 # API Documentation
-All endpoints live at `/api/<name>` and return JSON. `GET` endpoints read from query parameters, and everything else reads a JSON body. Prices are in cents, dates are `YYYY-MM-DD` and times are 24-hour `HH:MM` in Pacific time. You can try any endpoint by hand from the demo console at `/demo/`.
+Documentation for RETHREAD's REST API. 
+
+All endpoints live at `/api/<name>` and return JSON. You can try any endpoint by hand from the demo console at `/demo/`.
+
+## Data Unit Notes
+SQL stores data in specified units. For this service, prices are in cents, dates are `YYYY-MM-DD` and times are 24-hour `HH:MM`. 
 
 ## Objects
 ### Errors
-An array of error objects returned when a request fails. Validation reports every bad field at once. The messages are written for shoppers, so the page can show them without changes.
+An array of error objects returned when a request fails. Messages are written for shoppers, so the page can show them without changes.
 
 **Error Fields**
 | Field        | Type           | Description                                                        |
@@ -12,7 +17,7 @@ An array of error objects returned when a request fails. Validation reports ever
 | "field"      | string or null | The form field the error belongs to, or null if it isn't one field. |
 | "message"    | string         | A user-readable message explaining what to fix.                    |
 
-Use "field" to put the message under the right input and set `aria-invalid="true"` on it.
+Use "field" to put the message under the right input.
 
 **Error Example**
 ```json
@@ -132,7 +137,7 @@ How each status shows up on the site.
 | "removed"   | Hidden                    | 404           | Hidden             | No       | Cancelled with ITEM_REMOVED |
 
 ### Store Object
-A thrift store and its booking settings.
+A store and its booking settings.
 
 **Store Fields**
 | Field                  | Type             | Description                                                  |
@@ -153,7 +158,7 @@ A thrift store and its booking settings.
 | "closures"             | Closure Object[] | Upcoming closures. Only sent by `GET /api/store`.            |
 
 **Hours Object**
-Keys "mon" through "sun". Each is null when the store is closed, or an open and close time.
+Keys "mon" through "sun". Each is either null when the store is closed or an open and close time.
 
 **Hours Example**
 ```json
