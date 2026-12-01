@@ -29,27 +29,11 @@ The site is at <http://localhost:8000> and the demo console is at <http://localh
 
 The database builds itself on the first request, using the sample stores, pieces, and bookings in `data/`.
 
-## Live Copies
-
-The full site, API included, runs at <https://ssl.students.engr.scu.edu/~cjgray/rethread/>. The GitHub Pages copy at <https://astran20.github.io/Web-Accessibility-Final-Project/> calls that same API.
-
-## Running the Demo Console
-
-`demo/` is a plain test page for API demonstrations. 
-
-The following demo stores come pre-installed when using the demo console with the default database.
-
-| Store | Auth code |
-|-------|-----------|
-| Second Story Vintage | `SecondStory-demo-2026` |
-| Juniper & Thread | `JuniperThread-demo-2026` |
-| North Loop Archive | `NorthLoop-demo-2026` |
-
-
 ## Docs
 
 - [docs/api.md](docs/api.md): REST API documenteion
 - [docs/backend.md](docs/backend.md): Configuration, testing, and development documentation on the PHP backend
+- [docs/ai-ar-research.md](docs/ai-ar-research.md): Research on the AI/AR technology  
 
 ## Credits
 Jess (design), Boyang (HTML/CSS), Andrew (JavaScript), Ismael (AI/AR research) and Charlie (PHP API).
