@@ -62,7 +62,6 @@ Tests for development purposes. The tests start their own server on a copy of th
 # Docs
 
 - [docs/api.md](docs/api.md): REST API documenteion
-- [docs/backend.md](docs/backend.md): Configuration, testing, and development documentation on the PHP backend
 - [docs/ai-ar-research.md](docs/ai-ar-research.md): Research on the AI/AR technology
 - [wireframes](wireframes): Wireframe prototypes
 
