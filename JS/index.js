@@ -2,9 +2,61 @@
     JavaScript File for index.html
 */
 
+// Get products from API and fills index.html
+const productGrid = document.getElementById('product-grid');
+productGrid.innerHTML = '';
+products = api().request("items");
+products.then(data => {
+    items = data.items;
+    items.forEach(item => {
+        productGrid.innerHTML += createProductCard(item);
+    });
+    const favoriteButtons = document.getElementsByClassName('rt-favorite-button');
+    Array.from(favoriteButtons).forEach(button => {
+    const card = button.closest('.rt-product-card');
+    const itemId = card.getAttribute('data-item-id');
+    const title = card.querySelector('h3').textContent;
+    loadServerFavorites().then(favorites => {
+        if(favorites && favorites.includes(itemId)){
+            setHeart(button, true, title);
+        }
+    });
+
+    button.addEventListener('click', () => {
+        const saved = !button.classList.contains('is-saved');
+        setHeart(button, saved, title);
+        showToast(saved ? `Saved ${title} to your favorites.` : `Removed ${title} from your favorites.`);
+        saveServerFavorite(itemId, saved);
+    });
+});
+}).catch(error => {
+    console.error(error);
+});
+
+function createProductCard(item) {
+    return `
+        <article class="rt-product-card" data-item-id="${item.item_id}">
+                <div class="rt-product-image">
+                    <a href="item.html#${item.item_id}" aria-label="View ${item.title} details">
+                        <img src="${item.image}" alt="${item.image_alt || item.title}">
+                    </a>
+                    <button class="rt-favorite-button" type="button" data-favorite-toggle="${item.item_id}" aria-pressed="false" aria-label="save ${item.title} to favorites">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 8.8c0 5.2-8.2 10.1-8.2 10.1S3.8 14 3.8 8.8a4.2 4.2 0 0 1 7.8-2.1 4.2 4.2 0 0 1 8.6 2.1Z"/></svg>
+                    </button>
+                </div>
+                <div class="rt-product-info">
+                    <div class="rt-product-title-row"><h3><a href="item.html#${item.item_id}">${item.title}</a></h3><span class="rt-price">${item.price_display}</span></div>
+                    <p class="rt-product-meta">${item.size} <span aria-hidden="true">·</span> ${item.condition} condition</p>
+                    <a class="rt-store-link" href="stores.html#store-${item.store.store_id}">${item.store.name} <span aria-hidden="true">→</span></a>
+                </div>
+            </article>`;
+}
 
 const productList = document.getElementsByClassName('rt-product-card');
 const productInfo = document.getElementsByClassName('rt-product-info');
+
+
+
 
 /*
     1. Filter clothes. Filter by size, category, and price. The list updates and shows the number of results. If nothing matches, users can clear the filters.
@@ -277,24 +329,7 @@ sortItems.addEventListener('change', () => {
 // Only one favorites request for the whole grid, shared by every heart
 let favoritesRequest = null;
 
-const favoriteButtons = document.getElementsByClassName('rt-favorite-button');
-Array.from(favoriteButtons).forEach(button => {
-    const card = button.closest('.rt-product-card');
-    const itemId = card.getAttribute('data-item-id');
-    const title = card.querySelector('h3').textContent;
-    loadServerFavorites().then(favorites => {
-        if(favorites && favorites.includes(itemId)){
-            setHeart(button, true, title);
-        }
-    });
 
-    button.addEventListener('click', () => {
-        const saved = !button.classList.contains('is-saved');
-        setHeart(button, saved, title);
-        showToast(saved ? `Saved ${title} to your favorites.` : `Removed ${title} from your favorites.`);
-        saveServerFavorite(itemId, saved);
-    });
-});
 
 function setHeart(button, saved, title) {
     button.classList.toggle('is-saved', saved);
