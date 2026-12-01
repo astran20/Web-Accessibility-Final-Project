@@ -138,6 +138,7 @@ function showConfirmation(data, booking) {
             <p><strong>${escapeHtml(dateLabel)}</strong> at <strong>${escapeHtml(timeLabel)}</strong></p>
             <p class="rt-confirmation-code">Confirmation code: <strong>${escapeHtml(data.confirmation_code)}</strong></p>
             <p>Show this code at ${escapeHtml(currentItem.store.address)}. Keep it handy if you need to change or cancel.</p>
+            ${data.email_sent ? `<p>We emailed a copy to ${escapeHtml(booking.email)}.</p>` : ''}
             <a class="rt-button rt-button-secondary" href="index.html#clothes">Back to Explore</a>
         </section>
     `;

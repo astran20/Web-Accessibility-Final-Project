@@ -3,6 +3,7 @@
 # Built automatically on the first request (or by `php server-reset.php`)
 data/*.db
 data/*.db-journal
+data/mail-count.json
 
 # Photos uploaded through the store dashboard
 uploads/items/*
@@ -10,3 +11,6 @@ uploads/items/*
 
 # Local scripts. Files already tracked in tools/ (generate-tryon-models.js) stay tracked.
 tools/*
+
+# SMTP login for confirmation emails. Never commit this; copy .env.example instead.
+.env

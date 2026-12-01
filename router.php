@@ -21,7 +21,7 @@ function routerError(int $status, string $code, string $message): bool {
 }
 
 // Internal files, the database, tests and dotfiles are never served
-$blocked = '#^/(config\.php|server-reset\.php|router\.php|data(/|$)|tests(/|$)|api/(helpers|database|models)(\.php)?/?$)#';
+$blocked = '#^/(config\.php|server-reset\.php|router\.php|data(/|$)|tests(/|$)|api/(helpers|database|models|mailer)(\.php)?/?$)#';
 if (preg_match($blocked, $path) || preg_match('#(^|/)\.#', $path)) {
     return routerError(403, "FORBIDDEN", "This file isn't public.");
 }

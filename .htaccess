@@ -12,7 +12,7 @@ RewriteRule ^ - [F,L]
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(config\.php|server-reset\.php|router\.php)$ - [F,L]
 RewriteRule ^(data|tests)(/|$) - [F,L]
-RewriteRule ^api/(helpers|database|models)(\.php)?/?$ - [F,L]
+RewriteRule ^api/(helpers|database|models|mailer)(\.php)?/?$ - [F,L]
 
 # /api/items -> api/items.php
 RewriteCond %{REQUEST_FILENAME} !-f
