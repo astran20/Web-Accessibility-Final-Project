@@ -38,14 +38,14 @@ Use "field" to put the message under the right input.
 ```
 
 ### Auth
-There are no user accounts. Three kinds of credentials cover every endpoint.
+There are no user accounts or passwords. Three kinds of identifiers cover every endpoint.
 
 **Auth Types**
 | Who            | How                                              | Used for                                         |
 |----------------|--------------------------------------------------|--------------------------------------------------|
 | Visitor        | "X-Visitor-Token" header from `POST /api/create-visitor` | Favorites and My Appointments                |
 | Booking holder | "confirmation_code" from `POST /api/create-booking` | Viewing, changing or cancelling one booking   |
-| Store          | "X-Store-Id" and "X-Auth-Code" headers           | Every store endpoint                             |
+| Store          | "X-Store-Id" header                              | Every store endpoint                             |
 
 Visitor and store credentials go in headers because `GET` requests can't carry a body. Confirmation codes aren't case-sensitive.
 
@@ -674,15 +674,16 @@ Gets the sustainability numbers for the Home and Learn pages. Each sold piece co
 ```
 
 # Store Endpoints
-Every store endpoint needs these two headers. A store can only see its own items, bookings and closures, and anything from another store returns 404.
+Every store endpoint needs this header. There's no store password in this demo, so the store ID is enough. A store can only see its own items, bookings and closures, and anything from another store returns 404.
 
 ```
 X-Store-Id: second-story
-X-Auth-Code: <the store's auth code>
 ```
 
 ## POST /api/store-login
-Checks the store's credentials and returns its profile. There's no session, so keep sending both headers on every request.
+Looks up the store and returns its profile. There's no session, so keep sending the header on every request.
+
+**Errors:** STORE_ID_REQUIRED (400), STORE_NOT_FOUND (404)
 
 **Response**
 ```json
@@ -1015,8 +1016,8 @@ Codes that can come back from any endpoint.
 | ENDPOINT_NOT_FOUND                           | 404    | No endpoint at that path.                                   |
 | FORBIDDEN                                    | 403    | Someone requested an internal file like the config or database. |
 | VISITOR_TOKEN_REQUIRED, VISITOR_TOKEN_INVALID | 401   | Missing or unknown visitor token.                           |
-| STORE_AUTH_REQUIRED                          | 401    | Missing X-Store-Id or X-Auth-Code.                          |
-| AUTH_FAILURE                                 | 401    | Wrong store auth code, or wrong booking ID or confirmation code. |
+| STORE_ID_REQUIRED                            | 400    | A store endpoint was called without the X-Store-Id header.  |
+| AUTH_FAILURE                                 | 401    | Wrong booking ID or confirmation code.                      |
 | BOOKING_AUTH_REQUIRED                        | 401    | No confirmation code or visitor token sent for a booking.   |
 | ITEM_NOT_FOUND, STORE_NOT_FOUND              | 404    | No such item or store, or it belongs to another store.      |
 | ITEM_UNAVAILABLE                             | 409    | The piece is held or sold and can't be booked.              |

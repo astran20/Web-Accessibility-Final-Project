@@ -1,14 +1,10 @@
 // RETHREAD demo console: a shopper view and a store admin portal on one page.
-// Talks to the PHP API in ../api/. Needs the PHP server running (see README).
+// Talks to the PHP API. On a PHP server that's ../api/ next to this page; on GitHub Pages,
+// api-config.js points at the hosted API instead.
 
-const API = "../api/";
-const DEMO_CODES = {
-  "second-story": "SecondStory-demo-2026",
-  "juniper-thread": "JuniperThread-demo-2026",
-  "north-loop": "NorthLoop-demo-2026",
-};
+const API = (window.RETHREAD_API?.base || "../") + "api/";
 
-let store = null; // { id, code, name } once signed in
+let store = null; // { id, name } once signed in
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -31,7 +27,6 @@ async function call(endpoint, { method = "GET", body = null, query = null, auth 
   if (body) headers["Content-Type"] = "application/json";
   if (auth && store) {
     headers["X-Store-Id"] = store.id;
-    headers["X-Auth-Code"] = store.code;
   }
   let response;
   try {
@@ -110,13 +105,9 @@ async function refreshAll(message) {
   if (message) say(message);
 }
 
-$("#fill-code").addEventListener("click", () => {
-  $("#login-code").value = DEMO_CODES[$("#login-store").value];
-});
-
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  store = { id: $("#login-store").value, code: $("#login-code").value };
+  store = { id: $("#login-store").value };
   try {
     const data = await call("store-login", { method: "POST", auth: true });
     store.name = data.store.name;
@@ -138,8 +129,7 @@ $("#sign-out").addEventListener("click", () => {
   $("#dashboard").hidden = true;
   $("#signed-in").hidden = true;
   $("#login-form").hidden = false;
-  $("#login-code").value = "";
-  $("#login-code").focus();
+  $("#login-store").focus();
   say("Signed out");
 });
 

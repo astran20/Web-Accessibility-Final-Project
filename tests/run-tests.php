@@ -120,9 +120,9 @@ $yesterday = date("Y-m-d", strtotime("-1 day"));
 $tooFar = date("Y-m-d", strtotime("+" . (BOOKING_WINDOW_DAYS + 5) . " days"));
 $nextMonday = date("Y-m-d", strtotime("next monday", strtotime("+1 day")));
 
-$secondStory = ["X-Store-Id" => "second-story", "X-Auth-Code" => "SecondStory-demo-2026"];
-$northLoop = ["X-Store-Id" => "north-loop", "X-Auth-Code" => "NorthLoop-demo-2026"];
-$juniper = ["X-Store-Id" => "juniper-thread", "X-Auth-Code" => "JuniperThread-demo-2026"];
+$secondStory = ["X-Store-Id" => "second-story"];
+$northLoop = ["X-Store-Id" => "north-loop"];
+$juniper = ["X-Store-Id" => "juniper-thread"];
 
 // 1x1 PNG
 $pngDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -328,13 +328,13 @@ check("impact counts the one seeded sale", $impactBefore["pieces_rehomed"] === 1
 
 // ---------- Store side ----------
 
-section("Store auth and dashboard");
+section("Store sign-in and dashboard");
 $res = api("POST", "/api/store-login");
-check("store-login without headers returns 401", $res["status"] === 401 && errorCodes($res) === ["STORE_AUTH_REQUIRED"]);
-$res = api("POST", "/api/store-login", null, ["X-Store-Id" => "second-story", "X-Auth-Code" => "wrong"]);
-check("a wrong auth code returns 401 AUTH_FAILURE", $res["status"] === 401 && errorCodes($res) === ["AUTH_FAILURE"]);
+check("store-login without X-Store-Id returns 400", $res["status"] === 400 && errorCodes($res) === ["STORE_ID_REQUIRED"]);
+$res = api("POST", "/api/store-login", null, ["X-Store-Id" => "no-such-store"]);
+check("an unknown store returns 404 STORE_NOT_FOUND", $res["status"] === 404 && errorCodes($res) === ["STORE_NOT_FOUND"]);
 $res = api("POST", "/api/store-login", null, $secondStory);
-check("correct credentials sign in", $res["status"] === 200 && $res["body"]["store"]["store_id"] === "second-story");
+check("a store ID alone signs in", $res["status"] === 200 && $res["body"]["store"]["store_id"] === "second-story");
 $res = api("GET", "/api/store-summary", null, $secondStory);
 check("store-summary counts listings by status", $res["status"] === 200 && $res["body"]["listings"]["available"] === 3 && $res["body"]["listings"]["held"] === 1 && $res["body"]["pinned_count"] === 1, $res["body"]);
 $res = api("GET", "/api/store-items", null, $juniper);
@@ -441,7 +441,7 @@ check("completed + item_sold records the visit and the sale together", $res["sta
 
 $res = api("PUT", "/api/modify-store", ["store" => ["hours" => ["mon" => ["open" => "18:00", "close" => "10:00"]]]], $northLoop);
 check("invalid hours are rejected", $res["status"] === 400 && errorCodes($res) === ["HOURS_INVALID"]);
-$res = api("PUT", "/api/modify-store", ["store" => ["auth_hash" => "x"]], $northLoop);
+$res = api("PUT", "/api/modify-store", ["store" => ["store_id" => "x"]], $northLoop);
 check("protected fields can't be changed", $res["status"] === 400 && errorCodes($res) === ["UNKNOWN_FIELD"]);
 $newHours = ["mon" => ["open" => "12:00", "close" => "16:00"], "tue" => ["open" => "10:00", "close" => "18:00"], "wed" => ["open" => "10:00", "close" => "18:00"],
              "thu" => ["open" => "10:00", "close" => "18:00"], "fri" => ["open" => "10:00", "close" => "18:00"], "sat" => ["open" => "10:00", "close" => "18:00"], "sun" => ["open" => "10:00", "close" => "18:00"]];
@@ -475,7 +475,7 @@ $res = api("GET", "/api/does-not-exist");
 check("unknown endpoints return a JSON 404", $res["status"] === 404 && errorCodes($res) === ["ENDPOINT_NOT_FOUND"]);
 $res = api("GET", "/api/items.php");
 check("the .php suffix also works", $res["status"] === 200);
-foreach (["/config.php", "/data/sample-store-auth.json", "/api/helpers", "/api/database.php", "/tests/run-tests.php", "/server-reset.php", "/.gitignore"] as $path) {
+foreach (["/config.php", "/data/sample-stores.json", "/api/helpers", "/api/database.php", "/tests/run-tests.php", "/server-reset.php", "/.gitignore"] as $path) {
     $res = api("GET", $path);
     check("$path is blocked", $res["status"] === 403, $res["status"]);
 }

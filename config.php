@@ -25,7 +25,7 @@ define("UPLOAD_URL_PATH", "uploads/items");
 define("RESET_DATABASE", true);
 
 // Load sample items, bookings and favorites when the database is created.
-// Stores and their auth codes are always loaded, since nothing works without them.
+// Stores are always loaded, since nothing works without them.
 define("LOAD_SAMPLE_DATA", true);
 
 // ---------- Site ----------
