@@ -64,7 +64,6 @@ function createSchema(PDO $db): void {
             hours_json    TEXT NOT NULL,
             slot_minutes  INTEGER NOT NULL DEFAULT 60,
             slot_capacity INTEGER NOT NULL DEFAULT 2,
-            auth_hash     TEXT NOT NULL,
             updated_at    INTEGER NOT NULL
         );
 
@@ -173,20 +172,16 @@ function seedDatabase(PDO $db, bool $includeSamples): void {
     $now = time();
 
     $stores = loadSampleJSON("sample-stores.json");
-    $authCodes = loadSampleJSON("sample-store-auth.json");
     $insertStore = $db->prepare(
         "INSERT INTO stores (store_id, name, neighborhood, address, city, description, image, image_alt,
-                             hours_json, slot_minutes, slot_capacity, auth_hash, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                             hours_json, slot_minutes, slot_capacity, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     );
     foreach ($stores as $s) {
-        if (!isset($authCodes[$s["store_id"]])) {
-            throw new RuntimeException("No auth code in sample-store-auth.json for store " . $s["store_id"]);
-        }
         $insertStore->execute([
             $s["store_id"], $s["name"], $s["neighborhood"], $s["address"], $s["city"], $s["description"],
             $s["image"], $s["image_alt"], json_encode($s["hours"]), $s["slot_minutes"] ?? 60,
-            $s["slot_capacity"] ?? 2, password_hash($authCodes[$s["store_id"]], PASSWORD_DEFAULT), $now,
+            $s["slot_capacity"] ?? 2, $now,
         ]);
     }
 

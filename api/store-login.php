@@ -1,9 +1,8 @@
 <?php
 /*
  POST /api/store-login
- Checks a store's credentials (X-Store-Id and X-Auth-Code headers) and returns its profile,
- so the store dashboard can open. Nothing is kept on the server: every store request sends
- the same two headers.
+ Looks up the store in the X-Store-Id header and returns its profile, so the store dashboard
+ can open. Nothing is kept on the server: every store request sends the same header.
 
  By Charlie Gray - RETHREAD, SCU CSEN 163
 */

@@ -73,7 +73,7 @@ function startEndpoint(array $methods): void {
         header("Access-Control-Allow-Origin: $origin");
         header("Vary: Origin");
         header("Access-Control-Allow-Methods: " . implode(", ", array_merge($methods, ["OPTIONS"])));
-        header("Access-Control-Allow-Headers: Content-Type, X-Visitor-Token, X-Store-Id, X-Auth-Code");
+        header("Access-Control-Allow-Headers: Content-Type, X-Visitor-Token, X-Store-Id");
     }
 
     set_exception_handler(function (Throwable $e) {
@@ -201,19 +201,18 @@ function visitorExists(string $token): bool {
     return (bool)$stmt->fetchColumn();
 }
 
-// DESC: Requires store credentials in the X-Store-Id and X-Auth-Code headers
+// DESC: Requires the store's ID in the X-Store-Id header (there's no store password in this demo)
 // RET: The store's database row
 function requireStore(): array {
     $storeId = headerValue("X-Store-Id");
-    $code = headerValue("X-Auth-Code");
-    if ($storeId === null || $code === null) {
-        fail(401, "STORE_AUTH_REQUIRED", "Store requests need the X-Store-Id and X-Auth-Code headers.");
+    if ($storeId === null) {
+        fail(400, "STORE_ID_REQUIRED", "Store requests need the X-Store-Id header.");
     }
     $stmt = getDB()->prepare("SELECT * FROM stores WHERE store_id = ?");
     $stmt->execute([$storeId]);
     $store = $stmt->fetch();
-    if (!$store || !password_verify($code, $store["auth_hash"])) {
-        fail(401, "AUTH_FAILURE", "Authentication failed for that store ID and auth code. Please try again.");
+    if (!$store) {
+        fail(404, "STORE_NOT_FOUND", "There's no store with that ID.");
     }
     return $store;
 }
