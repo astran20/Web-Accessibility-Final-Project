@@ -46,11 +46,7 @@ Configuration for the backend is in `config.php`.
 | IMPACT_ESTIMATES                                   | CO2 and water saved per sold piece, by category.                    |
 
 ## Confirmation Emails
-When a shopper books, `api/mailer.php` emails them the confirmation code over SMTP. The login is read from a `.env` file in the project root, which is in `.gitignore` so it never gets pushed. Copy `.env.example` to `.env` and fill it in.
-
-For Gmail, set SMTP_AUTH=xoauth2 and give a Google OAuth client ID, client secret and refresh token. The token's grant must include the `https://mail.google.com/` scope, because Gmail's SMTP server accepts nothing narrower. Other SMTP servers can use SMTP_PASS instead. MAIL_CC, if set, gets a copy of every confirmation.
-
-Without a `.env`, nothing is sent and booking works as before. MAIL_DAILY_LIMIT (25 by default) caps sends per day, counted in `data/mail-count.json`. The tests set RETHREAD_MAIL=off so they never send. Failed sends are written to the PHP error log.
+When a shopper books, `api/mailer.php` emails them the confirmation code over SMTP. The login is read from a `.env` file in the project root. Copy `.env.example` to `.env` and fill your variables in.
 
 ## Resetting the Database
 ```bash
