@@ -24,7 +24,7 @@ mkdir($tmp . "/uploads", 0775, true);
 $port = 8790 + random_int(0, 200);
 $base = "http://127.0.0.1:$port";
 
-$env = array_merge(getenv(), ["RETHREAD_DB" => "$tmp/test.db", "RETHREAD_UPLOAD_DIR" => "$tmp/uploads"]);
+$env = array_merge(getenv(), ["RETHREAD_DB" => "$tmp/test.db", "RETHREAD_UPLOAD_DIR" => "$tmp/uploads", "RETHREAD_MAIL" => "off"]);
 $server = proc_open(
     [PHP_BINARY, "-S", "127.0.0.1:$port", "router.php"],
     [0 => ["pipe", "r"], 1 => ["file", "$tmp/server.log", "a"], 2 => ["file", "$tmp/server.log", "a"]],

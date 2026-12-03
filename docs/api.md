@@ -518,9 +518,12 @@ Books an in-store try-on and returns a confirmation code. Show the code on the c
     "message": "Your try-on is confirmed for Friday, November 13 at 12:00 pm.",
     "booking_id": 3,
     "confirmation_code": "RT-7K2Q9M",
+    "email_sent": true,
     "booking": { /* Booking Object */ }
 }
 ```
+
+"email_sent" is true when the confirmation email went out. It is false when the server has no SMTP login in `.env`, the daily email limit is reached, or the send failed. The booking is saved either way.
 
 **Response (Error)**
 ```json

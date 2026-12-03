@@ -3,10 +3,12 @@
  POST /api/create-booking
  Books an in-store try-on. Returns a confirmation code that works like a password
  for viewing, rescheduling or cancelling this booking.
+ Also emails the code to the shopper when SMTP is set up in .env (see api/mailer.php).
 
  By Charlie Gray - RETHREAD, SCU CSEN 163
 */
 require_once __DIR__ . "/helpers.php";
+require_once __DIR__ . "/mailer.php";
 startEndpoint(["POST"]);
 
 $body = readJSONBody();
@@ -66,10 +68,12 @@ $bookingId = withWriteLock(function (PDO $db) use ($itemId, $name, $email, $date
 });
 
 $booking = formatBooking(fetchBooking($db, $bookingId));
+$emailSent = sendBookingConfirmation($booking, $code);
 sendJSON(201, [
     "success"           => true,
     "message"           => "Your try-on is confirmed for " . $booking["date_label"] . " at " . $booking["time_label"] . ".",
     "booking_id"        => $bookingId,
     "confirmation_code" => $code,
+    "email_sent"        => $emailSent,
     "booking"           => $booking,
 ]);

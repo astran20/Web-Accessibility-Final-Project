@@ -45,6 +45,9 @@ Configuration for the backend is in `config.php`.
 | BOOKING_WINDOW_DAYS                                | How far ahead shoppers can book (Default is 30 days).                          |
 | IMPACT_ESTIMATES                                   | CO2 and water saved per sold piece, by category.                    |
 
+## Confirmation Emails
+When a shopper books, `api/mailer.php` emails them the confirmation code over SMTP. The login is read from a `.env` file in the project root. Copy `.env.example` to `.env` and fill your variables in.
+
 ## Resetting the Database
 ```bash
 php server-reset.php
