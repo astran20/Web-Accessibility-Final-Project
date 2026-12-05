@@ -3,6 +3,8 @@ Documentation for RETHREAD's REST API.
 
 All endpoints live at `/api/<name>` and return JSON. You can try any endpoint by hand from the demo console at `/demo/`.
 
+**AI Disclosure**: While the outline of this document, along with the designing and planning of the API, were done by hand, AI was used to help flesh out endpoints for the API since there were a lot of endpoints and fields to cover. API and its docs underwent human revision.
+
 ## Data Unit Notes
 SQL stores data in specified units. For this service, prices are in cents, dates are `YYYY-MM-DD` and times are 24-hour `HH:MM`. 
 
@@ -38,19 +40,18 @@ Use "field" to put the message under the right input.
 ```
 
 ### Auth
-There are no user accounts or passwords. Three kinds of identifiers cover every endpoint.
+There are no user accounts or passwords. For now, the following identifiers are used. 
 
 **Auth Types**
 | Who            | How                                              | Used for                                         |
 |----------------|--------------------------------------------------|--------------------------------------------------|
 | Visitor        | "X-Visitor-Token" header from `POST /api/create-visitor` | Favorites and My Appointments                |
-| Booking holder | "confirmation_code" from `POST /api/create-booking` | Viewing, changing or cancelling one booking   |
+| Booking holder | "confirmation_code" from `POST /api/create-booking` | Viewing, changing or cancelling one booking. Not case sensitive   |
 | Store          | "X-Store-Id" header                              | Every store endpoint                             |
 
-Visitor and store credentials go in headers because `GET` requests can't carry a body. Confirmation codes aren't case-sensitive.
 
 **Booking Auth Object**
-Sent as "auth" when changing or cancelling a booking. With a visitor token in the header, "confirmation_code" can be left out.
+Sent as "auth" when changing or cancelling a booking. "confirmation_code" can be left out if a visitor token is in the header.
 
 | Field               | Type   | Required | Description                                   |
 |---------------------|--------|----------|-----------------------------------------------|
@@ -88,10 +89,10 @@ A piece of clothing listed by a store.
 | "status_label"     | string         | "Available", "On hold", "Sold" or "Removed".                       |
 | "is_bookable"      | boolean        | True only when status is available.                                |
 | "pinned"           | boolean        | Whether the store pinned it to the top of Featured.                |
-| "listed_at"        | string         | When it was listed (ISO 8601).                                     |
-| "sold_at"          | string or null | When it sold (ISO 8601).                                           |
-| "url"              | string         | Link to its detail page, like "item.html#item-01".                 |
-| "is_favorite"      | boolean        | Only sent with a valid visitor token. Use it for the heart button's `aria-pressed`. |
+| "listed_at"        | string         | When it was listed.                                     |
+| "sold_at"          | string or null | When it sold.                                           |
+| "url"              | string         | Link to its detail page.                 |
+| "is_favorite"      | boolean        | Only sent with a valid visitor token.  |
 | "featured_score"   | object         | Only sent with `sort=featured&explain=1`. See [Featured Sort](#featured-sort). |
 | "favorites_count", "upcoming_bookings" | number | Only sent on store endpoints.                      |
 
@@ -111,7 +112,7 @@ A piece of clothing listed by a store.
     "price_display": "$68",
     "condition": "Good",
     "material": null,
-    "description": "A brown jacket with a broad collar and an easy layered fit.",
+    "description": "A brown jacket with a broad collar.",
     "image": "assets/images/brown-jacket.jpg",
     "image_alt": "Brown leather jacket worn over a dark shirt",
     "try_on_supported": true,
@@ -126,36 +127,23 @@ A piece of clothing listed by a store.
 }
 ```
 
-### Item Statuses
-How each status shows up on the site.
-
-| Status      | Explore                   | Detail page   | Favorites          | Bookable | Upcoming bookings          |
-|-------------|---------------------------|---------------|--------------------|----------|----------------------------|
-| "available" | Listed                    | Yes           | Yes                | Yes      | Kept                       |
-| "held"      | Listed as "On hold"       | Yes           | Yes                | No       | Kept                       |
-| "sold"      | Hidden unless status=sold | Shows "Sold"  | Kept, flagged sold | No       | Cancelled with ITEM_SOLD   |
-| "removed"   | Hidden                    | 404           | Hidden             | No       | Cancelled with ITEM_REMOVED |
-
 ### Store Object
 A store and its booking settings.
 
 **Store Fields**
 | Field                  | Type             | Description                                                  |
 |------------------------|------------------|--------------------------------------------------------------|
-| "store_id"             | string           | Unique slug like "second-story".                             |
+| "store_id"             | string           | Unique id like "second-story".                             |
 | "name"                 | string           | Store name.                                                  |
-| "neighborhood"         | string           | Neighborhood, like "Mission District".                       |
+| "neighborhood"         | string           | Neighborhood (e.g. "Mission District")                       |
 | "address", "city"      | string           | Street address and city.                                     |
-| "description"          | string           | What the store carries.                                      |
+| "description"          | string           | Store description.                                      |
 | "image", "image_alt"   | string           | Store photo and its alt text.                                |
 | "hours"                | Hours Object     | Opening hours for each weekday.                              |
-| "hours_display"        | string           | Readable summary, like "Tue–Sun 10 am–6 pm · Closed Mon".    |
 | "slot_minutes"         | number           | Length of each try-on slot.                                  |
-| "slot_capacity"        | number           | How many try-ons fit in one slot.                            |
 | "url"                  | string           | Link to the store on the Stores page.                        |
 | "item_count"           | number           | Available and held pieces. Sent by /api/stores and /api/store. |
 | "items"                | Item Object[]    | Only sent by `GET /api/store`.                               |
-| "closures"             | Closure Object[] | Upcoming closures. Only sent by `GET /api/store`.            |
 
 **Hours Object**
 Keys "mon" through "sun". Each is either null when the store is closed or an open and close time.
@@ -206,17 +194,13 @@ An in-store try-on appointment.
 | "status"               | string         | confirmed, completed, no_show or cancelled.                  |
 | "status_label"         | string         | "Confirmed", "Completed", "Missed" or "Cancelled".           |
 | "is_upcoming"          | boolean        | Confirmed and today or later.                                |
-| "can_cancel"           | boolean        | Whether cancel-booking will accept it. Use it to show or hide the Cancel button. |
-| "cancel_reason"        | string or null | CUSTOMER_CANCELLED, ITEM_SOLD, ITEM_REMOVED or STORE_CANCELLED. |
-| "cancel_message"       | string or null | Display text for the cancel reason.                          |
-| "store_message"        | string or null | Optional note from the store.                                |
 | "date", "date_label"   | string         | "2026-11-13" and "Friday, November 13".                      |
 | "time", "time_label"   | string         | "14:00" and "2:00 pm".                                       |
 | "name", "email"        | string         | The shopper's details.                                       |
 | "notes"                | string or null | The shopper's note to the store.                             |
 | "item"                 | object         | {item_id, title, image, image_alt, price_display, size, condition, status, url} |
 | "store"                | object         | {store_id, name, address, city, hours_display}               |
-| "created_at"           | string         | When it was booked (ISO 8601).                               |
+| "created_at"           | string         | When it was booked.                               |
 
 **Booking Example**
 ```json
@@ -235,7 +219,7 @@ An in-store try-on appointment.
     "time_label": "12:00 pm",
     "name": "Test Shopper",
     "email": "test@example.com",
-    "notes": "Checking the fit.",
+    "notes": "Trying on a shirt.",
     "item": {
         "item_id": "item-02",
         "title": "Cream Knit Sweater",
@@ -258,46 +242,19 @@ An in-store try-on appointment.
 }
 ```
 
-### Closure Object
-A day, or part of a day, when a store isn't taking try-ons.
-
-**Closure Fields**
-| Field                      | Type           | Description                                   |
-|----------------------------|----------------|-----------------------------------------------|
-| "closure_id"               | number         | Unique ID. Read only; assigned by server.     |
-| "store_id"                 | string         | The store.                                    |
-| "date", "date_label"       | string         | "2026-11-16" and "Monday, November 16".       |
-| "all_day"                  | boolean        | True when there are no start and end times.   |
-| "start_time", "end_time"   | string or null | Time range, or null for all day.              |
-| "reason"                   | string or null | Shown to shoppers, like "Holiday".            |
-
-**Closure Example**
-```json
-{
-    "closure_id": 1,
-    "store_id": "second-story",
-    "date": "2026-11-26",
-    "date_label": "Thursday, November 26",
-    "all_day": false,
-    "start_time": "13:00",
-    "end_time": "15:00",
-    "reason": "Closed for Thanksgiving afternoon"
-}
-```
 
 ## Featured Sort
-`sort=featured` is the default on Explore. Each piece gets a score from these signals. The weights live in FEATURED_WEIGHTS in `config.php`.
+`sort=featured` is the default on Explore. We created a sorting algorithm based on these signals. The weights can be adjusted in FEATURED_WEIGHTS in `config.php`.
 
 | Signal      | Points                                                        |
 |-------------|---------------------------------------------------------------|
-| "pinned"    | +100 if the store pinned it (up to 2 per store)               |
+| "pinned"    | +100 if the store pinned it. We did not have enough time to implement this on the front end          |
 | "freshness" | 30, minus 2 for each day it's been listed, never below 0      |
 | "interest"  | 10 × ln(1 + favorites) + 15 × ln(1 + bookings in the last 14 days) |
 | "try_on"    | +5 if it works with the try-on demo                           |
 | "held"      | −20 if it's on hold                                           |
-| "personal"  | +8 if it shares a size or category with something the visitor saved (visitor token only) |
+| "personal"  | +8 if it shares a size or category with something the visitor saved |
 
-Pinned pieces go first. The rest are dealt out one store at a time, best piece from each store per round, so the top row of Explore mixes shops. Ties go by "item_id" so the order stays put between refreshes. Add `explain=1` to get each piece's breakdown.
 
 **Featured Score Example**
 ```json
@@ -485,7 +442,7 @@ When the store is closed that day, "closed" is true, "closed_reason" says why an
 **Errors:** STORE_ID_REQUIRED, DATE_REQUIRED, DATE_INVALID, DATE_IN_PAST, DATE_OUT_OF_RANGE (400), ITEM_NOT_FOUND, STORE_NOT_FOUND (404)
 
 ## POST /api/create-booking
-Books an in-store try-on and returns a confirmation code. Show the code on the confirmation page, since the shopper needs it to change or cancel later. A visitor token is optional and puts the booking in My Appointments.
+Books a try on appointment and returns a confirmation code. 
 
 **Request Body**
 ```json
@@ -507,7 +464,7 @@ Books an in-store try-on and returns a confirmation code. Show the code on the c
 | "item_id" | Yes      | Must be available.                                    |
 | "name"    | Yes      | Up to 100 characters.                                 |
 | "email"   | Yes      | A valid email address.                                |
-| "date"    | Yes      | Today up to 30 days out, on a day the store is open.  |
+| "date"    | Yes      | Today up to 30 days out and on a day the store is open.  |
 | "time"    | Yes      | An available "time" from /api/availability.           |
 | "notes"   | No       | Up to 500 characters.                                 |
 
@@ -523,7 +480,7 @@ Books an in-store try-on and returns a confirmation code. Show the code on the c
 }
 ```
 
-"email_sent" is true when the confirmation email went out. It is false when the server has no SMTP login in `.env`, the daily email limit is reached, or the send failed. The booking is saved either way.
+"email_sent" is true when the confirmation email went out. It is false when the server has no SMTP login in `.env` or if the send failed. 
 
 **Response (Error)**
 ```json
@@ -541,7 +498,7 @@ Books an in-store try-on and returns a confirmation code. Show the code on the c
 **Errors:** NAME_REQUIRED, NAME_TOO_LONG, EMAIL_REQUIRED, EMAIL_INVALID, DATE_*, TIME_REQUIRED, TIME_INVALID, NOTES_TOO_LONG (400), ITEM_NOT_FOUND (404), ITEM_UNAVAILABLE, STORE_CLOSED, SLOT_UNAVAILABLE (409)
 
 ## GET /api/booking
-Gets one booking. Takes `booking_id` and `confirmation_code` as query parameters. The visitor token that made the booking works in place of the code.
+Retries a booking via using `booking_id` and `confirmation_code` as query parameters. The visitor token that made the booking can also be used in place of the code.
 
 **Response**
 ```json
@@ -553,7 +510,7 @@ Gets one booking. Takes `booking_id` and `confirmation_code` as query parameters
 **Errors:** BOOKING_ID_REQUIRED (400), BOOKING_AUTH_REQUIRED, AUTH_FAILURE (401). A booking that doesn't exist also returns AUTH_FAILURE.
 
 ## GET /api/bookings
-Gets every booking made with the visitor's token, for My Appointments. Cancelled bookings are included so the shopper can see why. Takes an optional `scope`: upcoming (default), past or all.
+Gets every booking made with the visitor's token. This was initially designed for a page where the user could manage bookings.
 
 **Response**
 ```json
@@ -619,43 +576,6 @@ Reschedules an upcoming booking or changes its note. Only send the fields that c
 
 **Errors:** NO_CHANGES, field errors (400), auth errors (401), BOOKING_NOT_MODIFIABLE, ITEM_UNAVAILABLE, STORE_CLOSED, SLOT_UNAVAILABLE (409)
 
-## GET /api/try-on-options
-Gets the sample models and the pieces that work with the simulated try-on.
-
-**Response**
-```json
-{
-    "is_demo": true,
-    "notice": "Simulated try-on for a class demo. No camera, photo upload or AI processing is used.",
-    "models": [
-        {
-            "model_id": "model-01",
-            "label": "Sample model A",
-            "description": "Example model for the try-on demo. Not a real customer.",
-            "image": "assets/images/rust-floral-dress.jpg",
-            "image_alt": "Model wearing a rust-colored floral dress"
-        }
-    ],
-    "items": [ /* Item Objects with try_on_supported: true */ ]
-}
-```
-
-## GET /api/try-on-result
-Gets the try-on result for a model and a piece. Takes `model_id` and `item_id` as query parameters. If there's a composite image for that pair, "result_type" is "composite". Otherwise it returns the piece's own photo as a "styling_reference".
-
-**Response**
-```json
-{
-    "is_demo": true,
-    "result_type": "styling_reference",
-    "image": "assets/images/brown-jacket.jpg",
-    "image_alt": "Styling reference: Brown leather jacket worn over a dark shirt. Not a generated try-on.",
-    "notice": "Simulated result for a class demo. It does not show how the piece would fit you.",
-    "model": { /* model */ },
-    "item": { /* Item Object */ }
-}
-```
-
 **Errors:** MODEL_ID_REQUIRED, ITEM_ID_REQUIRED, TRY_ON_UNSUPPORTED (400), MODEL_NOT_FOUND, ITEM_NOT_FOUND (404)
 
 ## GET /api/impact
@@ -671,20 +591,19 @@ Gets the sustainability numbers for the Home and Learn pages. Each sold piece co
     "estimated_co2_kg_saved": 20,
     "estimated_water_liters_saved": 5000,
     "is_estimate": true,
-    "methodology": "Each sold piece counts as one garment kept in use. CO2 and water figures are rough per-garment averages by category for a classroom demo, not measured values.",
     "generated_at": "2026-11-10T18:38:24-08:00"
 }
 ```
 
 # Store Endpoints
-Every store endpoint needs this header. There's no store password in this demo, so the store ID is enough. A store can only see its own items, bookings and closures, and anything from another store returns 404.
+Every store endpoint needs this header. 
 
 ```
 X-Store-Id: second-story
 ```
 
 ## POST /api/store-login
-Looks up the store and returns its profile. There's no session, so keep sending the header on every request.
+Looks up the store and returns its profile. You must send the store header along with this request
 
 **Errors:** STORE_ID_REQUIRED (400), STORE_NOT_FOUND (404)
 
@@ -698,7 +617,7 @@ Looks up the store and returns its profile. There's no session, so keep sending 
 ```
 
 ## GET /api/store-summary
-Gets the counts for the top of the store dashboard.
+Gets the counts for the top of the store dashboard. 
 
 **Response**
 ```json
@@ -715,7 +634,6 @@ Gets the counts for the top of the store dashboard.
 ```
 
 ## GET /api/store-items
-Gets the store's own inventory, newest first. Takes an optional comma-separated `status` that defaults to available,held,sold. Add removed to see archived listings.
 
 **Response**
 ```json
@@ -738,10 +656,10 @@ Creates a new listing. It shows up on Explore right away. The photo is sent as a
         "price_cents": 8800,
         "condition": "Very good",
         "material": "Wool",
-        "description": "A camel wool coat with a long straight cut.",
+        "description": "A wool coat.",
         "image_b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgAB...",
-        "image_alt": "Camel wool coat on a wooden hanger",
-        "try_on_supported": false
+        "image_alt": "Wool coat on a wooden hanger",
+        "try_on_supported": true
     }
 }
 ```
@@ -754,7 +672,7 @@ Creates a new listing. It shows up on Explore right away. The photo is sent as a
 | "price_cents"                     | Yes      | Whole number from 100 to 1,000,000.                     |
 | "description"                     | Yes      | 10 to 1,000 characters.                                 |
 | "image_b64"                       | Yes      | JPG, PNG or WEBP data URL, up to 5 MB.                  |
-| "image_alt"                       | Yes      | 5 to 250 characters. Can't start with "Image of" or "Photo of". |
+| "image_alt"                       | Yes      | 5 to 250 characters.  |
 | "material"                        | No       | Up to 80 characters.                                    |
 | "try_on_supported"                | No       | Defaults to false.                                      |
 
@@ -779,7 +697,7 @@ Modifies a listing. Only send the fields that change. A new photo needs new alt 
     "item_id": "item-11",
     "item": {
         "price_cents": 7900,
-        "description": "A camel wool coat with a long straight cut. Small mark inside the left cuff."
+        "description": "A camel wool coat."
     }
 }
 ```
@@ -797,7 +715,7 @@ Modifies a listing. Only send the fields that change. A new photo needs new alt 
 **Errors:** NO_CHANGES, USE_STATUS_ENDPOINT, any create-item field error (400), ITEM_NOT_FOUND (404)
 
 ## PUT /api/update-item-status
-Marks a piece available, held or sold. Selling a piece unpins it and cancels its upcoming bookings with ITEM_SOLD. Holding it stops new bookings but keeps existing ones. Setting it back to available also restores a removed listing.
+Marks a piece available, held, or sold. 
 
 **Request Body**
 ```json
@@ -811,7 +729,7 @@ Marks a piece available, held or sold. Selling a piece unpins it and cancels its
 ```json
 {
     "success": true,
-    "message": "Marked sold. It will drop off Explore on the next refresh. 1 upcoming booking(s) were cancelled.",
+    "message": "Marked sold.",
     "item_id": "item-03",
     "previous_status": "available",
     "status": "sold",
@@ -823,7 +741,7 @@ Marks a piece available, held or sold. Selling a piece unpins it and cancels its
 **Errors:** INVALID_STATUS (400), ITEM_NOT_FOUND (404)
 
 ## DELETE /api/delete-item
-Archives a listing by setting its status to removed. It disappears from the public site and its upcoming bookings are cancelled with ITEM_REMOVED. Use update-item-status to bring it back.
+Archives a listing by setting its status to removed. It disappears from the public site and its upcoming bookings are cancelled with ITEM_REMOVED. 
 
 **Request Body**
 ```json
@@ -869,7 +787,7 @@ Pins or unpins a piece at the top of Featured. Each store can pin 2 (MAX_PINNED_
 **Errors:** PINNED_REQUIRED (400), ITEM_NOT_FOUND (404), ITEM_NOT_PINNABLE, PIN_LIMIT_REACHED (409)
 
 ## GET /api/store-bookings
-Gets the store's try-on appointments, including shopper contact details.
+Gets the store's try on appointments.
 
 **Query Parameters**
 | Param    | Description                                                         |
@@ -888,7 +806,7 @@ Gets the store's try-on appointments, including shopper contact details.
 ```
 
 ## PUT /api/update-booking-status
-Records how an appointment went. Sending completed with "item_sold": true also marks the piece sold. A cancelled booking can't go back to confirmed.
+Updates the status of an appointment; we didn't have time to implement this, but it could work as a check in/out so the items status would get updated quicker. Sending completed with "item_sold": true also marks the piece sold. A cancelled booking can't go back to confirmed.
 
 **Request Body**
 ```json
@@ -915,7 +833,7 @@ Records how an appointment went. Sending completed with "item_sold": true also m
 **Errors:** BOOKING_ID_REQUIRED, INVALID_STATUS, MESSAGE_TOO_LONG, ITEM_SOLD_NEEDS_COMPLETED (400), BOOKING_NOT_FOUND (404), BOOKING_CANCELLED (409)
 
 ## PUT /api/modify-store
-Modifies the store's details, hours and slot settings. Only send the fields that change. Bookings that fall outside new hours are kept.
+Modifies the store's details, hours and slot settings. Only send the fields that change. 
 
 Editable fields are "name", "neighborhood", "address", "city", "description", "image_alt", "hours" (all seven days), "slot_minutes" (15, 20, 30, 45, 60, 90 or 120) and "slot_capacity" (1 to 20).
 
