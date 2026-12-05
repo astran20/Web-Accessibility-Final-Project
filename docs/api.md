@@ -3,7 +3,9 @@ Documentation for RETHREAD's REST API.
 
 All endpoints live at `/api/<name>` and return JSON. You can try any endpoint by hand from the demo console at `/demo/`.
 
-**AI Disclosure**: While the outline of this document, along with the designing and planning of the API, were done by hand, AI was used to help flesh out endpoints for the API since there were a lot of endpoints and fields to cover. API and its docs underwent human revision.
+**AI Disclosure**: While the outline of this document, along with the designing and planning of the API, were done by hand, AI was used to help flesh out endpoints for the API due to the amount of endpoints and fields to cover. API and its docs underwent human revision. Full API designing process is available in our group's Google Doc submission. 
+
+This document proved useful in communicating the design of the API across team members so we all knew how it worked.
 
 ## Data Unit Notes
 SQL stores data in specified units. For this service, prices are in cents, dates are `YYYY-MM-DD` and times are 24-hour `HH:MM`. 
