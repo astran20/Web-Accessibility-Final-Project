@@ -8,6 +8,7 @@ Created for SCU CSEN 163.
 Jess (design), Boyang (HTML/CSS), Andrew (JavaScript), Ismael (AI/AR research) and Charlie (PHP API/README docs).
 
 # Running the Application
+View on GitHub Pages: https://astran20.github.io/Web-Accessibility-Final-Project/
 
 ## Requirements
 
